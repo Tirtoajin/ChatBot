@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat Bot AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <style>
+      body {
+        font-family: "Poppins", sans-serif;
+      }
+
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #1f2937;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #4b5563;
+        border-radius: 10px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #6b7280;
+      }
+
+      .dot-flashing {
+        position: relative;
+        width: 8px;
+        height: 8px;
+        border-radius: 5px;
+        background-color: #a78bfa;
+        color: #a78bfa;
+        animation: dot-flashing 1s infinite linear alternate;
+        animation-delay: 0.5s;
+      }
+      .dot-flashing::before,
+      .dot-flashing::after {
+        content: "";
+        display: inline-block;
+        position: absolute;
+        top: 0;
+      }
+      .dot-flashing::before {
+        left: -12px;
+        width: 8px;
+        height: 8px;
+        border-radius: 5px;
+        background-color: #a78bfa;
+        color: #a78bfa;
+        animation: dot-flashing 1s infinite alternate;
+        animation-delay: 0s;
+      }
+      .dot-flashing::after {
+        left: 12px;
+        width: 8px;
+        height: 8px;
+        border-radius: 5px;
+        background-color: #a78bfa;
+        color: #a78bfa;
+        animation: dot-flashing 1s infinite alternate;
+        animation-delay: 1s;
+      }
+      @keyframes dot-flashing {
+        0% {
+          background-color: #a78bfa;
+        }
+        50%,
+        100% {
+          background-color: #4c1d95;
+        }
+      }
+
+      .glass-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .markdown-content h1,
+      .markdown-content h2,
+      .markdown-content h3 {
+        font-weight: 700;
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+        color: #e9d5ff;
+      }
+      .markdown-content h1 {
+        font-size: 1.8rem;
+      }
+      .markdown-content h2 {
+        font-size: 1.5rem;
+      }
+      .markdown-content h3 {
+        font-size: 1.3rem;
+      }
+
+      .markdown-content p {
+        margin-bottom: 1rem;
+        line-height: 1.8;
+        font-size: 1.125rem;
+      }
+      .markdown-content ul {
+        list-style-type: disc;
+        padding-left: 1.5rem;
+        margin-bottom: 1rem;
+      }
+      .markdown-content ol {
+        list-style-type: decimal;
+        padding-left: 1.5rem;
+        margin-bottom: 1rem;
+      }
+
+      .markdown-content li {
+        margin-bottom: 0.5rem;
+        font-size: 1.125rem;
+        line-height: 1.7;
+      }
+
+      .markdown-content strong {
+        color: #f0abfc;
+        font-weight: 700;
+      }
+      .markdown-content code {
+        background-color: rgba(255, 255, 255, 0.1);
+        padding: 2px 6px;
+        rounded: 4px;
+        font-family: monospace;
+        color: #fca5a5;
+        font-size: 0.95em;
+      }
+      .markdown-content pre {
+        background-color: #1e1e2e;
+        padding: 1rem;
+        rounded: 0.5rem;
+        overflow-x: auto;
+        margin-bottom: 1rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .markdown-content pre code {
+        background-color: transparent;
+        color: #e2e8f0;
+        padding: 0;
+      }
+    </style>
+  </head>
+  <body class="bg-[#0f0f1a] text-white h-screen flex flex-col items-center justify-center overflow-hidden relative">
+    <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-purple-900 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+    <div class="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-blue-900 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+
+    <div class="w-full max-w-6xl h-full flex flex-col p-4 z-10">
+      <div id="mainContainer" class="flex-1 overflow-y-auto pr-2 relative flex flex-col justify-center">
+        <div id="welcomeScreen" class="flex flex-col justify-center items-center w-full h-full transition-all duration-500 px-4 relative">
+          <div class="text-center mb-14 mt-8 relative z-10">
+            <div class="inline-flex items-center gap-2 py-1.5 px-4 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm text-purple-300 text-xs font-medium tracking-wide mb-8 hover:bg-white/10 transition-colors cursor-default">
+              <i class="fa-solid fa-sparkles text-purple-400"></i> ASISTEN BELAJAR CERDAS
+            </div>
+
+            <h1 class="text-4xl md:text-6xl font-extrabold mb-6 tracking-tight leading-tight">
+              <span class="text-white drop-shadow-sm">Apa yang ingin Anda</span>
+              <br class="hidden md:block" />
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-fuchsia-400 to-pink-400 drop-shadow-sm"> Pelajari Hari Ini? </span>
+            </h1>
+
+            <p class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto font-light leading-relaxed">Jelajahi berbagai topik atau mulai dengan pertanyaan Anda sendiri.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-5xl relative z-10 pb-10">
+            <div
+              onclick="fillInput('Buatkan rencana belajar Python untuk pemula selama 4 minggu')"
+              class="group relative p-6 bg-[#1e1e2e] rounded-2xl border border-white/5 hover:border-purple-500/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-purple-500/10 cursor-pointer h-full flex flex-col"
+            >
+              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform duration-300">
+                <i class="fa-solid fa-code text-white text-lg"></i>
+              </div>
+              <h3 class="text-lg font-bold text-white mb-2">Coding & Teknologi</h3>
+              <p class="text-gray-400 text-sm leading-relaxed">Rencana belajar Python, debugging kode, atau dasar web development.</p>
+            </div>
+
+            <div
+              onclick="fillInput('Bantu saya menulis esai tentang dampak AI terhadap pendidikan')"
+              class="group relative p-6 bg-[#1e1e2e] rounded-2xl border border-white/5 hover:border-pink-500/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-pink-500/10 cursor-pointer h-full flex flex-col"
+            >
+              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform duration-300">
+                <i class="fa-solid fa-pen-nib text-white text-lg"></i>
+              </div>
+              <h3 class="text-lg font-bold text-white mb-2">Penulisan Kreatif</h3>
+              <p class="text-gray-400 text-sm leading-relaxed">Buat esai, postingan blog, atau perbaiki tata bahasa secara instan.</p>
+            </div>
+
+            <div
+              onclick="fillInput('Jelaskan konsep Fisika Kuantum dengan analogi sederhana')"
+              class="group relative p-6 bg-[#1e1e2e] rounded-2xl border border-white/5 hover:border-green-500/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-green-500/10 cursor-pointer h-full flex flex-col"
+            >
+              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform duration-300">
+                <i class="fa-solid fa-flask text-white text-lg"></i>
+              </div>
+              <h3 class="text-lg font-bold text-white mb-2">Sains & Matematika</h3>
+              <p class="text-gray-400 text-sm leading-relaxed">Konsep fisika, ringkasan biologi, atau penyelesaian soal matematika.</p>
+            </div>
+
+            <div
+              onclick="fillInput('Terjemahkan teks ini ke bahasa Inggris formal: [masukkan teks]')"
+              class="group relative p-6 bg-[#1e1e2e] rounded-2xl border border-white/5 hover:border-orange-500/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-orange-500/10 cursor-pointer h-full flex flex-col"
+            >
+              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform duration-300">
+                <i class="fa-solid fa-language text-white text-lg"></i>
+              </div>
+              <h3 class="text-lg font-bold text-white mb-2">Penerjemah</h3>
+              <p class="text-gray-400 text-sm leading-relaxed">Terjemahkan teks antar bahasa atau pelajari kosakata baru.</p>
+            </div>
+
+            <div
+              onclick="fillInput('Buat ringkasan poin-poin penting dari teks berikut:')"
+              class="group relative p-6 bg-[#1e1e2e] rounded-2xl border border-white/5 hover:border-cyan-500/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-cyan-500/10 cursor-pointer h-full flex flex-col"
+            >
+              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform duration-300">
+                <i class="fa-solid fa-file-lines text-white text-lg"></i>
+              </div>
+              <h3 class="text-lg font-bold text-white mb-2">Peringkas Teks</h3>
+              <p class="text-gray-400 text-sm leading-relaxed">Ringkas artikel panjang, PDF, atau catatan rapat dengan cepat.</p>
+            </div>
+
+            <div
+              onclick="fillInput('Buatkan contoh pertanyaan interview untuk posisi Software Engineer')"
+              class="group relative p-6 bg-[#1e1e2e] rounded-2xl border border-white/5 hover:border-yellow-500/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-yellow-500/10 cursor-pointer h-full flex flex-col"
+            >
+              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-yellow-500 to-amber-600 flex items-center justify-center mb-5 shadow-lg group-hover:scale-110 transition-transform duration-300">
+                <i class="fa-solid fa-briefcase text-white text-lg"></i>
+              </div>
+              <h3 class="text-lg font-bold text-white mb-2">Konsultan Karir</h3>
+              <p class="text-gray-400 text-sm leading-relaxed">Review CV, persiapan wawancara, atau saran jalur karir.</p>
+            </div>
+          </div>
+        </div>
+
+        <div id="history" class="hidden flex-col space-y-6 w-full max-w-4xl mx-auto pb-4 px-2"></div>
+      </div>
+
+      <div id="filePreview" class="hidden max-w-4xl mx-auto w-full px-4 py-3 bg-[#1f2937] rounded-t-xl border-b border-gray-700 text-sm text-gray-300 flex justify-between items-center shadow-lg">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-image text-purple-400"></i>
+          <span id="fileName" class="truncate max-w-[80%]">image.jpg</span>
+        </div>
+        <button onclick="clearFile()" class="text-gray-400 hover:text-red-400 transition"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div class="w-full max-w-4xl mx-auto mt-4 px-2 mb-2">
+        <div class="glass-card rounded-full p-2 pl-5 flex items-center gap-3 shadow-2xl border border-white/10 bg-[#1e1e2e]/80 backdrop-blur-md">
+          <label for="imageInput" class="cursor-pointer text-gray-400 hover:text-purple-400 transition p-2 rounded-full hover:bg-white/5">
+            <i class="fa-solid fa-paperclip text-xl"></i>
+            <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="handleFileSelect(this)" />
+          </label>
+
+          <textarea id="messageInput" rows="1" class="flex-1 bg-transparent border-none focus:ring-0 text-white placeholder-gray-500 resize-none py-3 px-2 text-lg" placeholder="Ketik pesan atau topik yang ingin Anda pelajari..."></textarea>
+
+          <button
+            onclick="sendMessage()"
+            id="sendBtn"
+            class="w-12 h-12 bg-white/10 rounded-full flex items-center justify-center text-white hover:bg-purple-600 hover:text-white transition duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <i class="fa-solid fa-paper-plane text-base"></i>
+          </button>
+        </div>
+        <div class="text-center mt-2">
+          <p class="text-[11px] text-gray-600">AI dapat membuat kesalahan. Mohon verifikasi informasi penting!!.</p>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
