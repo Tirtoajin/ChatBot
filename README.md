@@ -32,7 +32,7 @@ Ketik pertanyaanmu di kolom bawah, lalu tekan Enter atau klik tombol Pesawat Ker
 
 Kamu juga bisa klik salah satu Kartu Topik (kotak warna-warni di atas) untuk ide pertanyaan cepat.
 
-## B. Gambar 📸
+## B. Gambar 
 
 Klik ikon Klip Kertas (Paperclip) di sebelah kiri kolom ketik.
 
