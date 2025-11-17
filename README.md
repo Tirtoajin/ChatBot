@@ -1,4 +1,5 @@
 # Chat Bot
+Chat Bot ini dibuat menggunakan API dari gemini
 ---
 ![alt text](https://github.com/Tirtoajin/ChatBot/blob/main/public/cb.png?raw=true)
 
